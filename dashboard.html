@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人管理 - 易起创优学科竞赛管理系统</title>
+    <!-- Vue 3 -->
+    <script src="node_modules/vue/dist/vue.global.js"></script>
+    <!-- Element Plus -->
+    <script src="node_modules/element-plus/dist/index.full.js"></script>
+    <!-- Element Plus CSS -->
+    <link rel="stylesheet" href="node_modules/element-plus/dist/index.css">
+    <!-- Bootstrap CSS -->
+    <link href="node_modules/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 头部样式 */
+        .header {
+            background: white;
+            border-bottom: 1px solid #e9ecef;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .brand-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-btn {
+            background: none;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            color: #666;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .header-btn:hover {
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 16px;
+            background: #f8f9fa;
+            border-radius: 20px;
+        }
+
+        .user-info span {
+            font-weight: 500;
+            color: #333;
+        }
+
+        /* 主要内容 */
+        .main-content {
+            flex: 1;
+            display: flex;
+            height: calc(100vh - 73px);
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            width: 240px;
+            background: white;
+            border-right: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar.collapsed {
+            width: 60px;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #e9ecef;
+            text-align: center;
+        }
+
+        .sidebar-header h5 {
+            margin: 0;
+            color: #333;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .nav-menu {
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: #666;
+            text-decoration: none;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        .nav-item.active {
+            background: #e3f2fd;
+            color: #1976d2;
+            border-left-color: #1976d2;
+        }
+
+        .nav-item i {
+            font-size: 18px;
+            margin-right: 12px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .nav-text {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* 内容区域 */
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #f5f5f5;
+        }
+
+        /* 面包屑 */
+        .breadcrumb {
+            background: white;
+            padding: 16px 24px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .breadcrumb-item {
+            color: #666;
+            text-decoration: none;
+        }
+
+        .breadcrumb-item:hover {
+            color: #333;
+        }
+
+        .breadcrumb-separator {
+            margin: 0 8px;
+            color: #999;
+        }
+
+        .breadcrumb-item.active {
+            color: #333;
+            font-weight: 500;
+        }
+
+        /* 主要内容 */
+        .content {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        /* 个人管理样式 */
+        .personal-management {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+        }
+
+        .profile-section {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .section-header h4 {
+            margin: 0;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: #409eff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: #66b1ff;
+        }
+
+        /* 个人信息卡片 */
+        .profile-card {
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: #f8f9fa;
+            border: 3px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: #666;
+            overflow: hidden;
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+
+        .profile-name {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .profile-role {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+
+        .role-student {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .role-teacher {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .role-competition-admin {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .role-admin {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .profile-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .detail-value {
+            font-size: 14px;
+            color: #333;
+        }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+
+        .clickable-card {
+            cursor: pointer;
+        }
+
+        .clickable-card:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .stat-card.profile-completion {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .stat-card.account-status {
+            background: linear-gradient(135deg, #67c23a 0%, #85ce61 100%);
+            color: white;
+        }
+
+        .stat-card.member-since {
+            background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%);
+            color: white;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .stat-content {
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* 表单样式 */
+        .profile-form {
+            max-width: 600px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #409eff;
+            box-shadow: 0 0 0 3px rgba(64, 158, 255, 0.1);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 24px;
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #666;
+            border: 1px solid #dcdfe6;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+
+        /* 加载状态 */
+        .loading-spinner {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e9ecef;
+            border-top: 4px solid #409eff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-spinner p {
+            color: #909399;
+            margin: 0;
+        }
+
+        /* 错误消息 */
+        .error-message {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 成功消息 */
+        .success-message {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #16a34a;
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                position: fixed;
+                left: -240px;
+                height: 100vh;
+                z-index: 1000;
+                width: 240px;
+            }
+
+            .sidebar.show {
+                left: 0;
+            }
+
+            .content {
+                padding: 16px;
+            }
+
+            .profile-card {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .profile-avatar {
+                margin: 0 auto;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-details {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-text {
+                display: inline-block;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header-right {
+                gap: 8px;
+            }
+
+            .header-btn {
+                padding: 6px 8px;
+                font-size: 12px;
+            }
+
+            .user-info {
+                padding: 6px 12px;
+                font-size: 14px;
+            }
+
+            .breadcrumb {
+                padding: 12px 16px;
+            }
+        }
+        /* 密码修改样式 */
+        .settings-card {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 24px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .card-header h5 {
+            margin: 0 0 8px 0;
+            color: #333;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-description {
+            margin: 0;
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        .password-form {
+            max-width: 500px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .input-group {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-control {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-control.error {
+            border-color: #dc2626;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #6c757d;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-password:hover {
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        .password-strength {
+            margin-top: 8px;
+        }
+
+        .strength-bar {
+            height: 4px;
+            background: #e9ecef;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 4px;
+        }
+
+        .strength-fill {
+            height: 100%;
+            transition: all 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .strength-fill.weak {
+            background: #dc2626;
+            width: 25%;
+        }
+
+        .strength-fill.fair {
+            background: #f59e0b;
+            width: 50%;
+        }
+
+        .strength-fill.good {
+            background: #3b82f6;
+            width: 75%;
+        }
+
+        .strength-fill.strong {
+            background: #10b981;
+            width: 100%;
+        }
+
+        .strength-text {
+            font-size: 12px;
+            color: #6c757d;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #6c757d;
+            border: 2px solid #e9ecef;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #e9ecef;
+            color: #333;
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .success-message {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #16a34a;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .error-message {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-top: 4px;
+            display: block;
+        }
+
+        .error-message.global-error {
+            margin-top: 16px;
+            padding: 12px 16px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .security-tips {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .security-tips h6 {
+            margin: 0 0 12px 0;
+            color: #333;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .security-tips ul {
+            margin: 0;
+            padding-left: 20px;
+            color: #6c757d;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .security-tips li {
+            margin-bottom: 4px;
+        }
+
+        .security-tips li:last-child {
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 768px) {
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .btn-primary, .btn-secondary {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="app-container">
+            <!-- 头部 -->
+            <div class="header">
+                <div class="header-left">
+                    <div class="brand-logo">
+                        <i class="bi bi-trophy"></i>
+                    </div>
+                    <div class="brand-name">易起创优学科竞赛管理系统</div>
+                </div>
+                <div class="header-right">
+                    <button class="header-btn" @click="showNotifications">
+                        <i class="bi bi-bell"></i>
+                        通知
+                    </button>
+                    <button class="header-btn" @click="showSettings">
+                        <i class="bi bi-gear"></i>
+                        设置
+                    </button>
+                    <div class="user-info">
+                        <span>{{ getDisplayName() }}</span>
+                        <button class="header-btn" @click="logout" title="退出登录">
+                            <i class="bi bi-box-arrow-right"></i>
+                            退出
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 主要内容区 -->
+            <div class="main-content">
+                <!-- 侧边栏 -->
+                <div class="sidebar" :class="{ collapsed: sidebarCollapsed }">
+                    <div class="sidebar-header">
+                        <h5 v-if="!sidebarCollapsed">个人中心</h5>
+                        <h5 v-else>菜单</h5>
+                    </div>
+                    <div class="nav-menu">
+                        <a href="#" class="nav-item active" @click="switchModule('overview', $event)">
+                            <i class="bi bi-speedometer2"></i>
+                            <span class="nav-text">个人概览</span>
+                        </a>
+                        <a href="#" class="nav-item" @click="switchModule('profile', $event)">
+                            <i class="bi bi-person"></i>
+                            <span class="nav-text">信息管理</span>
+                        </a>
+                        <a href="#" class="nav-item" @click="switchModule('competitions', $event)" v-if="currentUser?.role === 'STUDENT'">
+                            <i class="bi bi-trophy"></i>
+                            <span class="nav-text">我的竞赛</span>
+                        </a>
+                        <a href="#" class="nav-item" @click="switchModule('teaching', $event)" v-if="currentUser?.role === 'TEACHER'">
+                            <i class="bi bi-book"></i>
+                            <span class="nav-text">教学管理</span>
+                        </a>
+                        <a href="#" class="nav-item" @click="switchModule('competition-management', $event)" v-if="currentUser?.role === 'TRANSACTION_ADMIN'">
+                            <i class="bi bi-gear"></i>
+                            <span class="nav-text">竞赛管理</span>
+                        </a>
+                        <a href="#" class="nav-item" @click="switchModule('notifications', $event)">
+                            <i class="bi bi-bell"></i>
+                            <span class="nav-text">通知中心</span>
+                        </a>
+                        <a href="#" class="nav-item" @click="switchModule('settings', $event)">
+                            <i class="bi bi-gear"></i>
+                            <span class="nav-text">账户设置</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 内容区域 -->
+                <div class="content-area">
+                    <!-- 面包屑 -->
+                    <div class="breadcrumb">
+                        <a href="#" class="breadcrumb-item">首页</a>
+                        <span class="breadcrumb-separator">/</span>
+                        <span class="breadcrumb-item active">{{ getCurrentModuleText() }}</span>
+                    </div>
+
+                    <!-- 主要内容 -->
+                    <div class="content">
+                        <!-- 个人概览 -->
+                        <div v-if="currentModule === 'overview'">
+                            <div class="personal-management">
+                                <div class="section-header">
+                                    <h4>个人概览</h4>
+                                </div>
+
+                                <div class="stats-grid">
+                                    <div class="stat-card profile-completion clickable-card" @click="goToProfileManagement">
+                                        <div class="stat-icon">
+                                            <i class="bi bi-person-check"></i>
+                                        </div>
+                                        <div class="stat-content">
+                                            <div class="stat-value">{{ profileCompletionPercentage }}%</div>
+                                            <div class="stat-label">档案完整度</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="stat-card achievements-count">
+                                        <div class="stat-icon">
+                                            <i class="bi bi-trophy"></i>
+                                        </div>
+                                        <div class="stat-content">
+                                            <div class="stat-value">{{ achievementsCount }}</div>
+                                            <div class="stat-label">成果数量</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="stat-card tech-stack">
+                                        <div class="stat-icon">
+                                            <i class="bi bi-code-slash"></i>
+                                        </div>
+                                        <div class="stat-content">
+                                            <div class="stat-value">{{ techStackCount }}</div>
+                                            <div class="stat-label">技术栈</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 快速预览个人信息 -->
+                            <div class="profile-section">
+                                <div class="section-header">
+                                    <h4>个人信息预览</h4>
+                                </div>
+
+                                <div class="profile-card" v-if="!loading">
+                                    <div class="profile-avatar">
+                                        <img v-if="userProfile?.profileImageUrl" :src="userProfile?.profileImageUrl" alt="头像">
+                                        <i v-else class="bi bi-person"></i>
+                                    </div>
+                                    <div class="profile-info">
+                                        <div class="profile-name">
+                                            {{ userProfile?.firstName || '' }} {{ userProfile?.lastName || '' }}
+                                            <span v-if="!userProfile?.firstName && !userProfile?.lastName">未设置姓名</span>
+                                        </div>
+                                        <div class="profile-role" :class="getRoleBadgeClass(currentUser?.role)">
+                                            {{ getRoleText(currentUser?.role) }}
+                                        </div>
+                                        <div class="profile-details">
+                                            <div class="detail-item">
+                                                <div class="detail-label">用户名</div>
+                                                <div class="detail-value">{{ currentUser?.username }}</div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <div class="detail-label">邮箱</div>
+                                                <div class="detail-value">{{ currentUser?.email || '未设置' }}</div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <div class="detail-label">电话</div>
+                                                <div class="detail-value">{{ userProfile?.phoneNumber || '未设置' }}</div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <div class="detail-label">地址</div>
+                                                <div class="detail-value">{{ userProfile?.location || '未设置' }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 信息管理 -->
+                        <div v-if="currentModule === 'profile'">
+                            <div class="profile-section">
+                                <div class="section-header">
+                                    <h4>信息管理</h4>
+                                    <button class="btn-primary" @click="editProfile" v-if="!isEditing">
+                                        <i class="bi bi-pencil"></i>
+                                        编辑资料
+                                    </button>
+                                </div>
+
+                                <!-- 错误消息 -->
+                                <div class="error-message" v-if="errorMessage">
+                                    <i class="bi bi-exclamation-triangle"></i>
+                                    {{ errorMessage }}
+                                </div>
+
+                                <!-- 成功消息 -->
+                                <div class="success-message" v-if="successMessage">
+                                    <i class="bi bi-check-circle"></i>
+                                    {{ successMessage }}
+                                </div>
+
+                                <!-- 加载状态 -->
+                                <div class="loading-spinner" v-if="loading">
+                                    <div class="spinner"></div>
+                                    <p>正在加载个人信息...</p>
+                                </div>
+
+                                <!-- 查看模式 -->
+                                <div v-if="!isEditing && !loading">
+                                    <div class="profile-card">
+                                        <div class="profile-avatar">
+                                            <img v-if="userProfile?.profileImageUrl" :src="userProfile?.profileImageUrl" alt="头像">
+                                            <i v-else class="bi bi-person"></i>
+                                        </div>
+                                        <div class="profile-info">
+                                            <div class="profile-name">
+                                                {{ userProfile?.firstName || '' }} {{ userProfile?.lastName || '' }}
+                                                <span v-if="!userProfile?.firstName && !userProfile?.lastName">未设置姓名</span>
+                                            </div>
+                                            <div class="profile-role" :class="getRoleBadgeClass(currentUser?.role)">
+                                                {{ getRoleText(currentUser?.role) }}
+                                            </div>
+                                            <div class="profile-details">
+                                                <div class="detail-item">
+                                                    <div class="detail-label">用户名</div>
+                                                    <div class="detail-value">{{ currentUser?.username }}</div>
+                                                </div>
+                                                <div class="detail-item">
+                                                    <div class="detail-label">邮箱</div>
+                                                    <div class="detail-value">{{ currentUser?.email || '未设置' }}</div>
+                                                </div>
+                                                <div class="detail-item">
+                                                    <div class="detail-label">电话</div>
+                                                    <div class="detail-value">{{ userProfile?.phoneNumber || '未设置' }}</div>
+                                                </div>
+                                                <div class="detail-item">
+                                                    <div class="detail-label">地址</div>
+                                                    <div class="detail-value">{{ userProfile?.location || '未设置' }}</div>
+                                                </div>
+                                                <div class="detail-item">
+                                                    <div class="detail-label">生日</div>
+                                                    <div class="detail-value">{{ formatDate(userProfile?.birthDate) || '未设置' }}</div>
+                                                </div>
+                                                <div class="detail-item">
+                                                    <div class="detail-label">个人简介</div>
+                                                    <div class="detail-value">{{ userProfile?.bio || '未设置' }}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 编辑模式 -->
+                                <div v-if="isEditing" class="profile-form">
+                                    <div class="form-group">
+                                        <label class="form-label">姓名</label>
+                                        <div style="display: flex; gap: 12px;">
+                                            <input type="text" class="form-control" v-model="profileForm.firstName" placeholder="姓">
+                                            <input type="text" class="form-control" v-model="profileForm.lastName" placeholder="名">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">电话</label>
+                                        <input type="tel" class="form-control" v-model="profileForm.phoneNumber" placeholder="请输入电话号码">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">地址</label>
+                                        <input type="text" class="form-control" v-model="profileForm.location" placeholder="请输入地址">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">生日</label>
+                                        <input type="date" class="form-control" v-model="profileForm.birthDate">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">头像链接</label>
+                                        <input type="url" class="form-control" v-model="profileForm.profileImageUrl" placeholder="请输入头像图片链接">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">个人简介</label>
+                                        <textarea class="form-control" v-model="profileForm.bio" rows="4" placeholder="请输入个人简介"></textarea>
+                                    </div>
+
+                                    <div class="form-actions">
+                                        <button class="btn-secondary" @click="cancelEdit">取消</button>
+                                        <button class="btn-primary" @click="saveProfile" :disabled="saving">
+                                            <i class="bi bi-check-circle"></i>
+                                            {{ saving ? '保存中...' : '保存' }}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 其他功能模块占位 -->
+                        <div v-if="currentModule === 'competitions'">
+                            <div class="profile-section">
+                                <div class="section-header">
+                                    <h4>我的竞赛</h4>
+                                </div>
+                                <p>竞赛管理功能开发中...</p>
+                            </div>
+                        </div>
+
+                        <div v-if="currentModule === 'teaching'">
+                            <div class="profile-section">
+                                <div class="section-header">
+                                    <h4>教学管理</h4>
+                                </div>
+                                <p>教学管理功能开发中...</p>
+                            </div>
+                        </div>
+
+                        <div v-if="currentModule === 'competition-management'">
+                            <div class="profile-section">
+                                <div class="section-header">
+                                    <h4>竞赛管理</h4>
+                                </div>
+                                <p>竞赛管理功能开发中...</p>
+                            </div>
+                        </div>
+
+                        <div v-if="currentModule === 'notifications'">
+                            <div class="profile-section">
+                                <div class="section-header">
+                                    <h4>通知中心</h4>
+                                </div>
+                                <p>通知功能开发中...</p>
+                            </div>
+                        </div>
+
+                        <div v-if="currentModule === 'settings'">
+                            <div class="profile-section">
+                                <div class="section-header">
+                                    <h4>账户设置</h4>
+                                </div>
+
+                                <!-- 密码修改卡片 -->
+                                <div class="settings-card">
+                                    <div class="card-header">
+                                        <h5>
+                                            <i class="bi bi-key"></i>
+                                            修改密码
+                                        </h5>
+                                        <p class="card-description">定期更换密码可以提高账户安全性</p>
+                                    </div>
+
+                                    <div class="card-body">
+                                        <form @submit.prevent="changePassword" class="password-form">
+                                            <!-- 旧密码 -->
+                                            <div class="form-group">
+                                                <label for="oldPassword">当前密码 *</label>
+                                                <div class="input-group">
+                                                    <input
+                                                        type="password"
+                                                        id="oldPassword"
+                                                        v-model="passwordForm.oldPassword"
+                                                        class="form-control"
+                                                        :class="{ 'error': passwordErrors.oldPassword }"
+                                                        placeholder="请输入当前密码"
+                                                        required
+                                                    >
+                                                    <button type="button" class="toggle-password" @click="togglePasswordVisibility('oldPassword')">
+                                                        <i :class="passwordVisibility.oldPassword ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
+                                                    </button>
+                                                </div>
+                                                <span class="error-message" v-if="passwordErrors.oldPassword">{{ passwordErrors.oldPassword }}</span>
+                                            </div>
+
+                                            <!-- 新密码 -->
+                                            <div class="form-group">
+                                                <label for="newPassword">新密码 *</label>
+                                                <div class="input-group">
+                                                    <input
+                                                        type="password"
+                                                        id="newPassword"
+                                                        v-model="passwordForm.newPassword"
+                                                        class="form-control"
+                                                        :class="{ 'error': passwordErrors.newPassword }"
+                                                        placeholder="请输入新密码（至少6位）"
+                                                        required
+                                                    >
+                                                    <button type="button" class="toggle-password" @click="togglePasswordVisibility('newPassword')">
+                                                        <i :class="passwordVisibility.newPassword ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
+                                                    </button>
+                                                </div>
+                                                <span class="error-message" v-if="passwordErrors.newPassword">{{ passwordErrors.newPassword }}</span>
+                                                <div class="password-strength" v-if="passwordForm.newPassword">
+                                                    <div class="strength-bar">
+                                                        <div class="strength-fill" :class="getPasswordStrengthClass(passwordStrength)"></div>
+                                                    </div>
+                                                    <span class="strength-text">{{ getPasswordStrengthText(passwordStrength) }}</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- 确认密码 -->
+                                            <div class="form-group">
+                                                <label for="confirmPassword">确认新密码 *</label>
+                                                <div class="input-group">
+                                                    <input
+                                                        type="password"
+                                                        id="confirmPassword"
+                                                        v-model="passwordForm.confirmPassword"
+                                                        class="form-control"
+                                                        :class="{ 'error': passwordErrors.confirmPassword }"
+                                                        placeholder="请再次输入新密码"
+                                                        required
+                                                    >
+                                                    <button type="button" class="toggle-password" @click="togglePasswordVisibility('confirmPassword')">
+                                                        <i :class="passwordVisibility.confirmPassword ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
+                                                    </button>
+                                                </div>
+                                                <span class="error-message" v-if="passwordErrors.confirmPassword">{{ passwordErrors.confirmPassword }}</span>
+                                            </div>
+
+                                            <!-- 提交按钮 -->
+                                            <div class="form-actions">
+                                                <button
+                                                    type="submit"
+                                                    class="btn-primary"
+                                                    :disabled="isChangingPassword || !isPasswordFormValid"
+                                                >
+                                                    <i v-if="isChangingPassword" class="bi bi-hourglass-split"></i>
+                                                    <i v-else class="bi bi-shield-check"></i>
+                                                    {{ isChangingPassword ? '修改中...' : '修改密码' }}
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="btn-secondary"
+                                                    @click="resetPasswordForm"
+                                                    :disabled="isChangingPassword"
+                                                >
+                                                    <i class="bi bi-x-circle"></i>
+                                                    重置
+                                                </button>
+                                            </div>
+                                        </form>
+
+                                        <!-- 成功消息 -->
+                                        <div v-if="passwordSuccess" class="success-message">
+                                            <i class="bi bi-check-circle"></i>
+                                            {{ passwordSuccess }}
+                                        </div>
+
+                                        <!-- 错误消息 -->
+                                        <div v-if="passwordError" class="error-message global-error">
+                                            <i class="bi bi-exclamation-triangle"></i>
+                                            {{ passwordError }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 安全提示 -->
+                                <div class="security-tips">
+                                    <h6>
+                                        <i class="bi bi-lightbulb"></i>
+                                        安全提示
+                                    </h6>
+                                    <ul>
+                                        <li>密码长度至少6位，建议包含字母、数字和特殊字符</li>
+                                        <li>不要使用与之前相同的密码</li>
+                                        <li>定期更换密码，保护账户安全</li>
+                                        <li>超级管理员账户请通过其他方式修改密码</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const { createApp, ref, computed, onMounted, watch } = Vue;
+
+        // 工具函数：解析JWT token
+        function parseJwt(token) {
+            try {
+                const base64Url = token.split('.')[1];
+                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+                    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                }).join(''));
+                return JSON.parse(jsonPayload);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // 检查token是否有效
+        function isTokenValid(token) {
+            if (!token) return false;
+            const decoded = parseJwt(token);
+            if (!decoded || !decoded.exp) return false;
+            const currentTime = Math.floor(Date.now() / 1000);
+            return decoded.exp > currentTime;
+        }
+
+        // 检查用户登录状态
+        function checkAuthAndRedirect() {
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            if (!token || !user || !isTokenValid(token)) {
+                // 未登录或token过期，重定向到登录页
+                window.location.href = '/login.html';
+                return false;
+            }
+            const userInfo = JSON.parse(user);
+            if (userInfo.role === 'SUPER_ADMIN') {
+                // 超级管理员应该使用管理后台
+                window.location.href = '/admin-dashboard.html';
+                return false;
+            }
+            return true;
+        }
+
+        // 页面加载时立即检查登录状态
+        if (!checkAuthAndRedirect()) {
+            // 如果检查失败，停止执行后续代码
+            throw new Error('Authentication failed');
+        }
+
+        createApp({
+            setup() {
+                // 响应式数据
+                const currentUser = ref(null);
+                const userProfile = ref(null);
+                const isEditing = ref(false);
+                const saving = ref(false);
+                const loading = ref(false);
+                const errorMessage = ref('');
+                const successMessage = ref('');
+                const currentModule = ref('overview');
+                const sidebarCollapsed = ref(false);
+                const profileForm = ref({
+                    firstName: '',
+                    lastName: '',
+                    bio: '',
+                    profileImageUrl: '',
+                    phoneNumber: '',
+                    location: '',
+                    birthDate: ''
+                });
+
+                // 密码修改相关数据
+                const passwordForm = ref({
+                    oldPassword: '',
+                    newPassword: '',
+                    confirmPassword: ''
+                });
+
+                const passwordErrors = ref({
+                    oldPassword: '',
+                    newPassword: '',
+                    confirmPassword: ''
+                });
+
+                const passwordSuccess = ref('');
+                const passwordError = ref('');
+                const isChangingPassword = ref(false);
+                const passwordVisibility = ref({
+                    oldPassword: false,
+                    newPassword: false,
+                    confirmPassword: false
+                });
+
+                const passwordStrength = ref(0);
+
+                // 计算属性
+                const profileCompletionPercentage = computed(() => {
+                    if (!userProfile.value) return 0;
+                    const fields = ['firstName', 'lastName', 'phoneNumber', 'location', 'bio'];
+                    const completedFields = fields.filter(field => userProfile.value[field]).length;
+                    return Math.round((completedFields / fields.length) * 100);
+                });
+
+                const achievementsCount = computed(() => {
+                    // 这里可以根据实际需求计算成果数量
+                    // 暂时使用模拟数据
+                    return Math.floor(Math.random() * 20) + 1;
+                });
+
+                const techStackCount = computed(() => {
+                    // 从用户档案中获取技术栈信息
+                    if (userProfile.value?.bio) {
+                        // 简单的技术栈识别，可以根据实际需求改进
+                        const techKeywords = ['JavaScript', 'Python', 'Java', 'React', 'Vue', 'Node.js', 'HTML', 'CSS', 'TypeScript'];
+                        const bio = userProfile.value.bio.toLowerCase();
+                        const foundTech = techKeywords.filter(tech => bio.toLowerCase().includes(tech.toLowerCase()));
+                        return foundTech.length > 0 ? foundTech.length : Math.floor(Math.random() * 5) + 1;
+                    }
+                    return Math.floor(Math.random() * 5) + 1;
+                });
+
+                // 密码修改相关计算属性
+                const isPasswordFormValid = computed(() => {
+                    return passwordForm.value.oldPassword.length >= 6 &&
+                           passwordForm.value.newPassword.length >= 6 &&
+                           passwordForm.value.confirmPassword.length >= 6 &&
+                           passwordForm.value.newPassword === passwordForm.value.confirmPassword;
+                });
+
+                // 监听新密码变化，计算密码强度
+                watch(passwordForm.value.newPassword, (newPassword) => {
+                    updatePasswordStrength(newPassword);
+                });
+
+                // 方法
+                const formatDate = (dateString) => {
+                    if (!dateString) return '';
+                    return new Date(dateString).toLocaleDateString('zh-CN');
+                };
+
+                const getRoleText = (role) => {
+                    const roleMap = {
+                        'STUDENT': '学生',
+                        'TEACHER': '教师',
+                        'TRANSACTION_ADMIN': '竞赛管理员',
+                        'ADMIN': '管理员'
+                    };
+                    return roleMap[role] || role;
+                };
+
+                const getRoleBadgeClass = (role) => {
+                    const classMap = {
+                        'STUDENT': 'role-student',
+                        'TEACHER': 'role-teacher',
+                        'TRANSACTION_ADMIN': 'role-competition-admin',
+                        'ADMIN': 'role-admin'
+                    };
+                    return classMap[role] || '';
+                };
+
+                const getDisplayName = () => {
+                    if (userProfile.value?.firstName || userProfile.value?.lastName) {
+                        return `${userProfile.value.firstName || ''} ${userProfile.value.lastName || ''}`.trim();
+                    }
+                    return currentUser.value?.username || '用户';
+                };
+
+                const loadUserProfile = async () => {
+                    try {
+                        loading.value = true;
+                        errorMessage.value = '';
+
+                        const token = localStorage.getItem('token');
+                        const response = await fetch(`http://localhost:8084/api/profiles/${currentUser.value.id}`, {
+                            headers: {
+                                'Authorization': `Bearer ${token}`
+                            }
+                        });
+
+                        if (response.ok) {
+                            userProfile.value = await response.json();
+                        } else if (response.status === 404) {
+                            // 档案不存在，创建一个默认的
+                            userProfile.value = {
+                                userId: currentUser.value.id,
+                                firstName: '',
+                                lastName: '',
+                                bio: '',
+                                profileImageUrl: '',
+                                phoneNumber: '',
+                                location: '',
+                                birthDate: null,
+                                createdAt: new Date().toISOString(),
+                                updatedAt: new Date().toISOString()
+                            };
+                        } else {
+                            const error = await response.json();
+                            errorMessage.value = `加载个人信息失败: ${error.message}`;
+                        }
+                    } catch (error) {
+                        console.error('Error loading user profile:', error);
+                        errorMessage.value = '网络连接错误，请检查网络设置';
+                    } finally {
+                        loading.value = false;
+                    }
+                };
+
+                const editProfile = () => {
+                    profileForm.value = { ...userProfile.value };
+                    isEditing.value = true;
+                    errorMessage.value = '';
+                    successMessage.value = '';
+                };
+
+                const goToProfileManagement = () => {
+                    switchModule('profile');
+                };
+
+                const cancelEdit = () => {
+                    isEditing.value = false;
+                    profileForm.value = {
+                        firstName: '',
+                        lastName: '',
+                        bio: '',
+                        profileImageUrl: '',
+                        phoneNumber: '',
+                        location: '',
+                        birthDate: ''
+                    };
+                };
+
+                const saveProfile = async () => {
+                    try {
+                        saving.value = true;
+                        errorMessage.value = '';
+                        successMessage.value = '';
+
+                        const token = localStorage.getItem('token');
+                        const isUpdate = userProfile.value.id;
+
+                        const url = isUpdate
+                            ? `http://localhost:8084/api/profiles/${currentUser.value.id}`
+                            : 'http://localhost:8084/api/profiles';
+
+                        const method = isUpdate ? 'PUT' : 'POST';
+
+                        const response = await fetch(url, {
+                            method: method,
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token}`
+                            },
+                            body: JSON.stringify({
+                                ...profileForm.value,
+                                userId: currentUser.value.id
+                            })
+                        });
+
+                        if (response.ok) {
+                            const savedProfile = await response.json();
+                            userProfile.value = savedProfile;
+                            isEditing.value = false;
+                            successMessage.value = '个人信息保存成功';
+
+                            // 3秒后清除成功消息
+                            setTimeout(() => {
+                                successMessage.value = '';
+                            }, 3000);
+                        } else {
+                            const error = await response.json();
+                            errorMessage.value = `保存失败: ${error.message}`;
+                        }
+                    } catch (error) {
+                        console.error('Error saving profile:', error);
+                        errorMessage.value = '网络连接错误，请检查网络设置';
+                    } finally {
+                        saving.value = false;
+                    }
+                };
+
+                const logout = () => {
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('user');
+                    localStorage.removeItem('rememberMe');
+                    window.location.href = '/login.html';
+                };
+
+                const showNotifications = () => {
+                    alert('通知功能开发中');
+                };
+
+                const showSettings = () => {
+                    // 设置功能现在已实现
+                };
+
+                // 密码修改相关方法
+                const updatePasswordStrength = (password) => {
+                    let strength = 0;
+                    if (password.length >= 6) strength += 1;
+                    if (password.length >= 10) strength += 1;
+                    if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength += 1;
+                    if (/\d/.test(password)) strength += 1;
+                    if (/[^a-zA-Z\d]/.test(password)) strength += 1;
+                    passwordStrength.value = Math.min(strength, 4);
+                };
+
+                const getPasswordStrengthClass = (strength) => {
+                    const classes = ['', 'weak', 'fair', 'good', 'strong'];
+                    return classes[strength] || 'weak';
+                };
+
+                const getPasswordStrengthText = (strength) => {
+                    const texts = ['', '弱', '一般', '良好', '强'];
+                    return texts[strength] || '弱';
+                };
+
+                const togglePasswordVisibility = (field) => {
+                    passwordVisibility.value[field] = !passwordVisibility.value[field];
+                    const input = document.getElementById(field);
+                    if (input) {
+                        input.type = passwordVisibility.value[field] ? 'text' : 'password';
+                    }
+                };
+
+                const validatePasswordForm = () => {
+                    let isValid = true;
+                    passwordErrors.value = {
+                        oldPassword: '',
+                        newPassword: '',
+                        confirmPassword: ''
+                    };
+
+                    // 验证旧密码
+                    if (!passwordForm.value.oldPassword) {
+                        passwordErrors.value.oldPassword = '请输入当前密码';
+                        isValid = false;
+                    } else if (passwordForm.value.oldPassword.length < 6) {
+                        passwordErrors.value.oldPassword = '密码长度至少6位';
+                        isValid = false;
+                    }
+
+                    // 验证新密码
+                    if (!passwordForm.value.newPassword) {
+                        passwordErrors.value.newPassword = '请输入新密码';
+                        isValid = false;
+                    } else if (passwordForm.value.newPassword.length < 6) {
+                        passwordErrors.value.newPassword = '密码长度至少6位';
+                        isValid = false;
+                    }
+
+                    // 验证确认密码
+                    if (!passwordForm.value.confirmPassword) {
+                        passwordErrors.value.confirmPassword = '请确认新密码';
+                        isValid = false;
+                    } else if (passwordForm.value.newPassword !== passwordForm.value.confirmPassword) {
+                        passwordErrors.value.confirmPassword = '两次输入的密码不一致';
+                        isValid = false;
+                    }
+
+                    return isValid;
+                };
+
+                const changePassword = async () => {
+                    // 检查用户角色
+                    if (currentUser.value?.role === 'SUPER_ADMIN') {
+                        passwordError.value = '超级管理员账户请通过其他方式修改密码';
+                        return;
+                    }
+
+                    // 验证表单
+                    if (!validatePasswordForm()) {
+                        return;
+                    }
+
+                    try {
+                        isChangingPassword.value = true;
+                        passwordError.value = '';
+                        passwordSuccess.value = '';
+
+                        const token = localStorage.getItem('token');
+                        if (!token) {
+                            passwordError.value = '请先登录';
+                            return;
+                        }
+
+                        const response = await fetch(`http://localhost:8082/api/users/${currentUser.value.id}/password`, {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token}`
+                            },
+                            body: JSON.stringify({
+                                oldPassword: passwordForm.value.oldPassword,
+                                newPassword: passwordForm.value.newPassword,
+                                confirmPassword: passwordForm.value.confirmPassword
+                            })
+                        });
+
+                        const data = await response.json();
+
+                        if (response.ok) {
+                            passwordSuccess.value = data.message || '密码修改成功！';
+                            resetPasswordForm();
+                        } else {
+                            // 处理不同的错误响应格式
+                            if (data.error) {
+                                passwordError.value = data.error;
+                            } else if (data.message) {
+                                passwordError.value = data.message;
+                            } else {
+                                passwordError.value = '密码修改失败，请检查旧密码是否正确';
+                            }
+                        }
+                    } catch (error) {
+                        console.error('Error changing password:', error);
+                        passwordError.value = '网络错误，请稍后重试';
+                    } finally {
+                        isChangingPassword.value = false;
+                    }
+                };
+
+                const resetPasswordForm = () => {
+                    passwordForm.value = {
+                        oldPassword: '',
+                        newPassword: '',
+                        confirmPassword: ''
+                    };
+                    passwordErrors.value = {
+                        oldPassword: '',
+                        newPassword: '',
+                        confirmPassword: ''
+                    };
+                    passwordError.value = '';
+                    passwordSuccess.value = '';
+                    passwordStrength.value = 0;
+                };
+
+                const switchModule = (module, event = null) => {
+                    if (module === currentModule.value) {
+                        return;
+                    }
+
+                    // 更新侧边栏活动状态
+                    document.querySelectorAll('.nav-item').forEach(item => {
+                        item.classList.remove('active');
+                    });
+
+                    // 如果是从导航栏点击的，更新活动状态
+                    if (event && event.target && event.target.closest('.nav-item')) {
+                        event.target.closest('.nav-item').classList.add('active');
+                    } else {
+                        // 如果是从其他地方点击的，找到对应的导航项并激活
+                        const moduleMap = {
+                            'overview': 0,
+                            'profile': 1,
+                            'competitions': 2,
+                            'teaching': 3,
+                            'competition-management': 4,
+                            'notifications': 5,
+                            'settings': 6
+                        };
+                        const navItems = document.querySelectorAll('.nav-item');
+                        const targetIndex = moduleMap[module];
+                        if (navItems[targetIndex]) {
+                            navItems[targetIndex].classList.add('active');
+                        }
+                    }
+
+                    currentModule.value = module;
+                };
+
+                const getCurrentModuleText = () => {
+                    const moduleMap = {
+                        'overview': '个人概览',
+                        'profile': '信息管理',
+                        'competitions': '我的竞赛',
+                        'teaching': '教学管理',
+                        'competition-management': '竞赛管理',
+                        'notifications': '通知中心',
+                        'settings': '账户设置'
+                    };
+                    return moduleMap[currentModule.value] || '个人概览';
+                };
+
+                // 生命周期
+                onMounted(() => {
+                    const user = localStorage.getItem('user');
+                    if (user) {
+                        currentUser.value = JSON.parse(user);
+                        loadUserProfile();
+                    }
+                });
+
+                return {
+                    currentUser,
+                    userProfile,
+                    isEditing,
+                    saving,
+                    loading,
+                    errorMessage,
+                    successMessage,
+                    currentModule,
+                    sidebarCollapsed,
+                    profileForm,
+                    profileCompletionPercentage,
+                    achievementsCount,
+                    techStackCount,
+                    // 密码修改相关
+                    passwordForm,
+                    passwordErrors,
+                    passwordSuccess,
+                    passwordError,
+                    isChangingPassword,
+                    passwordVisibility,
+                    passwordStrength,
+                    isPasswordFormValid,
+                    formatDate,
+                    getRoleText,
+                    getRoleBadgeClass,
+                    getDisplayName,
+                    editProfile,
+                    goToProfileManagement,
+                    cancelEdit,
+                    saveProfile,
+                    logout,
+                    showNotifications,
+                    showSettings,
+                    // 密码修改相关方法
+                    updatePasswordStrength,
+                    getPasswordStrengthClass,
+                    getPasswordStrengthText,
+                    togglePasswordVisibility,
+                    validatePasswordForm,
+                    changePassword,
+                    resetPasswordForm,
+                    switchModule,
+                    getCurrentModuleText
+                };
+            }
+        }).use(ElementPlus).mount('#app');
+    </script>
+</body>
+</html>
